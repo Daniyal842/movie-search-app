@@ -1,5 +1,5 @@
 'use client'
-
+import Link from "next/link";
 import { useState } from "react"
 
 export default function Home() {
@@ -46,13 +46,15 @@ export default function Home() {
         {movies.map((movie: any) => (
 
           <li key={movie.imdbID} className="flex items-center gap-4 border-b pb-4">
-            {movie.Poster !== 'N/A' && (
-              <img
-                src={movie.Poster}
-                alt={movie.Title}
-                className="w-16 h-24 object-cover rounded" />
-            )}
-            <span>{movie.Title} ({movie.Year})</span>
+            <Link href={`/movie/${movie.imdbID}`} className="flex items-center gap-4">
+              {movie.Poster !== 'N/A' && (
+                <img
+                  src={movie.Poster}
+                  alt={movie.Title}
+                  className="w-16 h-24 object-cover rounded" />
+              )}
+              <span>{movie.Title} ({movie.Year})</span>
+            </Link>
           </li>
         ))}
       </ul>
