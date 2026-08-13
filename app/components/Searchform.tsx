@@ -2,6 +2,7 @@
 
 import { Search } from "lucide-react";
 import { useEffect, useState } from "react";
+import SuggestionsList from "./Suggestionslist";
 
 
 type SearchFormProps = {
@@ -20,41 +21,49 @@ export default function SearchForm({ query, setQuery, onSearch, loading }: Searc
             setSuggestions([]);
             return;
         }
-    })
 
-    const timer = setTimeout(async () => {
-        try {
-            const res = await fetch(`/api/movies?q=${query}`);
-            const data = await res.json();
-            if (res.ok && data.Search) {
-                setSuggestions(data.Search.slice(0, 5));
-            } else {
+        const timer = setTimeout(async () => {
+            try {
+                const res = await fetch(`/api/movies?q=${query}`);
+                const data = await res.json();
+                if (res.ok && data.Search) {
+                    setSuggestions(data.Search.slice(0, 5));
+                } else {
+                    setSuggestions([]);
+                }
+            } catch (err) {
                 setSuggestions([]);
             }
-        } catch (err) {
-            setSuggestions([]);
-        }
-    }, 400);
+        }, 400);
+        return () => clearTimeout(timer);
+    }, [query]);
 
-    return () => clearTimeout(timer);
-}, [query]);
-return (
-    <form onSubmit={onSearch} className="flex gap-2 mb-6">
-        <input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            onBlur={() => setTimeout(() => setShowSuggestions(false), 150)}
-            placeholder="Search for movies...."
-            className="flex-1 border border-gray-300 rounded px-4 py-2"
-        />
-        <button
-            disabled={loading}
-            type="submit"
-            className="bg-blue-600 text-white px-4 py-2 hover:bg-blue-700 
+
+
+    return (
+        <div className="relative">
+            <form onSubmit={onSearch} className="flex gap-2 mb-6">
+                <input
+                    value={query}
+                    onChange={(e) => {
+                        setQuery(e.target.value);
+                        setShowSuggestions(true);
+                    }}
+                    onBlur={() => setTimeout(() => setShowSuggestions(false), 150)}
+                    placeholder="Search for movies...."
+                    className="flex-1 bg-neutral-800 border border-neutral-700 text-white 
+                    focus:outline-none focuse:border-neutral-500 rounded px-4 py-2"
+                />
+                <button
+                    disabled={loading}
+                    type="submit"
+                    className="bg-red-600 text-white px-4 py-2 hover:bg-red-700 
           disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2">
-            <Search size={18} />
-            {loading ? "Searching..." : "Search"}
-        </button>
-    </form>
-);
+                    <Search size={18} />
+                    {loading ? "Searching..." : "Search"}
+                </button>
+            </form>
+            {showSuggestions && <SuggestionsList suggestions={suggestions}/>}
+        </div>
+    );
 }
